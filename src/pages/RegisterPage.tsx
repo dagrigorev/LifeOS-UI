@@ -98,7 +98,7 @@ export function RegisterPage() {
             size="lg"
             onClick={handleSubmit}
             disabled={mutation.isPending}
-            style={{ width: '100%', marginTop: 4 }}
+            style={{ width: '100%', marginTop: 20 }}
           >
             {mutation.isPending ? 'Создаём...' : 'Создать аккаунт'}
           </Button>
