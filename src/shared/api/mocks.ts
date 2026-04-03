@@ -1,0 +1,192 @@
+import type {
+  DailyRecommendationDto,
+  DashboardResponse,
+  LifeStateResponse,
+  GoalDto,
+  FeedbackSummary,
+} from './schemas';
+
+export const MOCK_LIFE_STATE: LifeStateResponse = {
+  id: '00000000-0000-0000-0000-000000000001',
+  userId: '00000000-0000-0000-0000-000000000000',
+  energyLevel: 72,
+  stressLevel: 35,
+  focusLevel: 65,
+  effectiveFromUtc: new Date().toISOString(),
+  indicators: [],
+};
+
+export const MOCK_GOALS: GoalDto[] = [
+  {
+    id: '00000000-0000-0000-0000-000000000010',
+    userId: '00000000-0000-0000-0000-000000000000',
+    domainId: '00000000-0000-0000-0000-000000000100',
+    title: 'Улучшить физическую форму',
+    description: 'Тренировки 3 раза в неделю, здоровое питание',
+    horizon: 'Quarter',
+    priority: 1,
+    successCriteria: 'Пробежать 5 км без остановок',
+    progressPercent: 42,
+    status: 'Active',
+    plannedStartUtc: new Date().toISOString(),
+    plannedEndUtc: new Date(Date.now() + 90 * 86400_000).toISOString(),
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000011',
+    userId: '00000000-0000-0000-0000-000000000000',
+    domainId: '00000000-0000-0000-0000-000000000101',
+    title: 'Изучить TypeScript глубже',
+    description: 'Прочитать документацию, сделать проект',
+    horizon: 'Month',
+    priority: 2,
+    successCriteria: 'Завершить pet-project на TS',
+    progressPercent: 60,
+    status: 'Active',
+    plannedStartUtc: new Date().toISOString(),
+    plannedEndUtc: new Date(Date.now() + 30 * 86400_000).toISOString(),
+  },
+];
+
+export const MOCK_RECOMMENDATIONS: DailyRecommendationDto = {
+  userId: '00000000-0000-0000-0000-000000000000',
+  date: new Date().toISOString().split('T')[0],
+  engineVersion: 'v1-mock',
+  totalCandidates: 8,
+  excludedCount: 3,
+  generatedAtUtc: new Date().toISOString(),
+  rankedTasks: [
+    {
+      rank: 1,
+      compositeScore: 0.87,
+      goalImpactScore: 0.9,
+      urgencyScore: 0.8,
+      energyMatchScore: 0.75,
+      feedbackScore: 0.85,
+      frictionScore: 0.2,
+      reasonCodes: ['high_goal_impact', 'good_energy_match'],
+      task: {
+        id: '00000000-0000-0000-0000-000000000020',
+        userId: '00000000-0000-0000-0000-000000000000',
+        goalId: '00000000-0000-0000-0000-000000000010',
+        title: 'Утренняя пробежка 30 мин',
+        notes: 'Лёгкий темп, фокус на дыхании',
+        status: 'Active',
+        priority: 'High',
+        effortMinutes: 30,
+        energyCost: 40,
+        goalImpactScore: 85,
+        urgencyScore: 75,
+        frictionScore: 20,
+      },
+    },
+    {
+      rank: 2,
+      compositeScore: 0.78,
+      goalImpactScore: 0.85,
+      urgencyScore: 0.7,
+      energyMatchScore: 0.9,
+      feedbackScore: 0.7,
+      frictionScore: 0.15,
+      reasonCodes: ['low_friction', 'high_focus_match'],
+      task: {
+        id: '00000000-0000-0000-0000-000000000021',
+        userId: '00000000-0000-0000-0000-000000000000',
+        goalId: '00000000-0000-0000-0000-000000000011',
+        title: 'Прочитать главу о типах TS',
+        notes: 'TypeScript Handbook — раздел Advanced Types',
+        status: 'Active',
+        priority: 'Medium',
+        effortMinutes: 25,
+        energyCost: 30,
+        goalImpactScore: 80,
+        urgencyScore: 65,
+        frictionScore: 15,
+      },
+    },
+    {
+      rank: 3,
+      compositeScore: 0.65,
+      goalImpactScore: 0.7,
+      urgencyScore: 0.6,
+      energyMatchScore: 0.6,
+      feedbackScore: 0.65,
+      frictionScore: 0.3,
+      reasonCodes: ['moderate_impact'],
+      task: {
+        id: '00000000-0000-0000-0000-000000000022',
+        userId: '00000000-0000-0000-0000-000000000000',
+        goalId: null,
+        title: 'Медитация 10 минут',
+        notes: 'Фокус на дыхании',
+        status: 'Active',
+        priority: 'Low',
+        effortMinutes: 10,
+        energyCost: 5,
+        goalImpactScore: 60,
+        urgencyScore: 50,
+        frictionScore: 10,
+      },
+    },
+  ],
+};
+
+export const MOCK_DASHBOARD: DashboardResponse = {
+  userId: '00000000-0000-0000-0000-000000000000',
+  generatedAtUtc: new Date().toISOString(),
+  currentLifeState: MOCK_LIFE_STATE,
+  activeGoals: MOCK_GOALS,
+  adherence: {
+    completedCount: 8,
+    plannedCount: 12,
+    adherencePercent: 67,
+    periodDays: 7,
+  },
+};
+
+export const MOCK_FEEDBACK_SUMMARY: FeedbackSummary = {
+  avgSatisfaction: 7.2,
+  avgDeviation: 18,
+  feedbackCount: 14,
+};
+
+export const MOCK_INSIGHTS = [
+  {
+    id: '1',
+    icon: '🌅',
+    title: 'Утром ты эффективнее',
+    description: 'Задачи, выполненные до 12:00, имеют оценку удовлетворённости на 34% выше.',
+    tone: 'primary' as const,
+  },
+  {
+    id: '2',
+    icon: '⚡',
+    title: 'Короткие задачи выполняются лучше',
+    description: 'Задачи до 30 минут завершаются в 89% случаев против 51% для длинных.',
+    tone: 'secondary' as const,
+  },
+  {
+    id: '3',
+    icon: '📉',
+    title: 'Ты откладываешь сложные задачи',
+    description: 'Задачи с высоким frictionScore (>70) переносятся в 3 раза чаще.',
+    tone: 'tertiary' as const,
+  },
+  {
+    id: '4',
+    icon: '🎯',
+    title: 'Фитнес-цель идёт хорошо',
+    description: 'Ты выполняешь 4 из 5 рекомендаций по физической активности.',
+    tone: 'primary' as const,
+  },
+];
+
+export const MOCK_WEEKLY_REVIEW = {
+  periodLabel: 'Эта неделя',
+  completedActions: 12,
+  helpfulActions: 8,
+  adherencePercent: 67,
+  strengths: ['Утро', 'Короткие задачи', 'Физическая активность'],
+  weaknesses: ['Вечерние задачи', 'Задачи > 1 часа'],
+  topTask: 'Утренняя пробежка',
+  avgSatisfaction: 7.2,
+};

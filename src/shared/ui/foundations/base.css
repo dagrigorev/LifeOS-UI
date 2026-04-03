@@ -1,0 +1,30 @@
+@import './tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font: var(--lo-font-body);
+  color: var(--lo-text);
+  background:
+    radial-gradient(circle at top right, rgba(107, 143, 113, 0.08), transparent 24%),
+    radial-gradient(circle at bottom left, rgba(108, 133, 153, 0.06), transparent 24%),
+    linear-gradient(180deg, var(--lo-bg) 0%, #f8efeb 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

@@ -1,0 +1,45 @@
+.summary-card {
+  padding: 24px;
+}
+
+.summary-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.summary-card__greeting {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--lo-text-soft);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.summary-card__headline {
+  margin: 0;
+  font: var(--lo-font-title-sm);
+  color: var(--lo-text);
+}
+
+.summary-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.summary-card__completed {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--lo-surface-high);
+  border-radius: var(--lo-radius-sm);
+  font-size: 14px;
+  color: var(--lo-text-muted);
+}
+
+.summary-card__completed strong {
+  color: var(--lo-primary);
+}
