@@ -4,77 +4,60 @@ import { InsightCard } from '../widgets/InsightCard';
 import { SectionHeader } from '../shared/ui/kit/SectionHeader';
 import { Surface } from '../shared/ui/kit/Surface';
 import { MetricTile } from '../shared/ui/kit/MetricTile';
-import { apiGet } from '../shared/api/client';
-import { FeedbackSummarySchema } from '../shared/api/schemas';
-import { MOCK_INSIGHTS, MOCK_FEEDBACK_SUMMARY } from '../shared/api/mocks';
+import { apiGet, offlineFallbackEnabled } from '../shared/api/client';
+import { InsightsResponseSchema } from '../shared/api/schemas';
+import { MOCK_INSIGHTS } from '../shared/api/mocks';
 import { useSessionStore } from '../app/store/session';
 import './InsightsPage.css';
+
+function withFallback<T>(promise: Promise<T>, fallback: T): Promise<T> {
+  return offlineFallbackEnabled ? promise.catch(() => fallback) : promise;
+}
 
 export function InsightsPage() {
   const { userId } = useSessionStore();
 
-  const summaryQuery = useQuery({
-    queryKey: ['feedback-summary', userId],
-    queryFn: () =>
-      apiGet(
-        `/api/v1/users/${userId}/feedback-records/summary`,
-        FeedbackSummarySchema,
-      ).catch(() => MOCK_FEEDBACK_SUMMARY),
+  const insightsQuery = useQuery({
+    queryKey: ['insights', userId],
+    queryFn: () => withFallback(apiGet(`/api/v1/users/${userId}/insights`, InsightsResponseSchema), MOCK_INSIGHTS),
     enabled: !!userId,
   });
 
-  const summary = summaryQuery.data ?? MOCK_FEEDBACK_SUMMARY;
-  const insights = MOCK_INSIGHTS; // insights derived from signals, shown as mock
+  const insights = insightsQuery.data ?? MOCK_INSIGHTS;
 
   return (
     <AppShell title="Инсайты">
       <div className="insights-page">
-        {/* Stats overview */}
         <Surface tone="primary" variant="elevated" className="insights-page__stats">
-          <p className="insights-page__stats-label">Твои результаты</p>
+          <p className="insights-page__stats-label">Signals → Feedback → Learning</p>
           <div className="insights-page__stats-grid">
-            <MetricTile
-              label="Средняя оценка"
-              value={`${summary.avgSatisfaction?.toFixed(1) ?? '—'}/10`}
-              hint="удовлетворённость"
-            />
-            <MetricTile
-              label="Точность"
-              value={`${Math.round(100 - (summary.avgDeviation ?? 0))}%`}
-              hint="совпадение с ожиданиями"
-            />
-            <MetricTile
-              label="Записей"
-              value={String(summary.feedbackCount ?? 0)}
-              hint="всего фидбека"
-            />
+            <MetricTile label="Лучшее окно" value={insights.metrics.bestFocusWindow} hint="когда чаще попадаем в контекст" />
+            <MetricTile label="Риск перегруза" value={insights.metrics.overloadRisk} hint="по свежим сигналам и отклонению" />
+            <MetricTile label="Полезность" value={`${Math.round(insights.metrics.recommendationUsefulness * 100)}%`} hint="насколько рекомендации реально заходят" />
           </div>
         </Surface>
 
-        <SectionHeader
-          title="Мы заметили"
-          description="Паттерны из твоих данных"
-        />
+        <SectionHeader title="Что система заметила" description="Не декоративные карточки, а выводы из реальных read-моделей" />
 
-        {insights.length === 0 ? (
-          <Surface tone="default" variant="filled" className="insights-page__empty">
-            <span className="insights-page__empty-icon">🔍</span>
-            <p className="insights-page__empty-title">Пока данных мало</p>
-            <p className="insights-page__empty-sub">
-              Выполни несколько задач и оставь фидбек — система начнёт обучаться
-            </p>
-          </Surface>
-        ) : (
-          <div className="insights-page__list">
-            {insights.map((insight) => (
-              <InsightCard key={insight.id} insight={insight} />
-            ))}
-          </div>
-        )}
+        <div className="insights-page__list">
+          {insights.patterns.map((pattern) => (
+            <InsightCard
+              key={pattern.id}
+              insight={{
+                id: pattern.id,
+                icon: pattern.tone === 'tertiary' ? '⚠️' : pattern.tone === 'secondary' ? '🧩' : '✨',
+                title: pattern.title,
+                description: `${pattern.description} ${pattern.evidence}`,
+                tone: pattern.tone as 'primary' | 'secondary' | 'tertiary',
+              }}
+            />
+          ))}
+        </div>
 
         <Surface tone="secondary" variant="filled" className="insights-page__footer">
           <p className="insights-page__footer-text">
-            💡 Инсайты обновляются по мере накопления данных о твоих привычках и предпочтениях
+            Calibration: {insights.metrics.calibrationAccuracy != null ? `${Math.round(insights.metrics.calibrationAccuracy * 100)}%` : 'ещё мало данных'} ·
+            signal window: {insights.metrics.signalCountWindow} · feedback window: {insights.metrics.feedbackCountWindow}
           </p>
         </Surface>
       </div>

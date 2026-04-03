@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-// ─── Auth ────────────────────────────────────────────────────────────────────
-
 export const LoginRequestSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
@@ -12,9 +10,9 @@ export const RegisterRequestSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
   firstName: z.string().min(1),
-  lastName: z.string().optional(),
-  timeZone: z.string().optional(),
-  locale: z.string().optional(),
+  lastName: z.string().optional().nullable(),
+  timeZone: z.string().optional().nullable(),
+  locale: z.string().optional().nullable(),
 });
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 
@@ -35,11 +33,8 @@ export const TokenPairResponseSchema = z.object({
 });
 export type TokenPairResponse = z.infer<typeof TokenPairResponseSchema>;
 
-// ─── Life State ──────────────────────────────────────────────────────────────
-
 export const DomainIndicatorSchema = z.object({
-  domainId: z.string().uuid(),
-  name: z.string().nullable().optional(),
+  name: z.string(),
   score: z.number(),
 });
 
@@ -55,34 +50,30 @@ export const LifeStateResponseSchema = z.object({
 });
 export type LifeStateResponse = z.infer<typeof LifeStateResponseSchema>;
 
-// ─── Goals ───────────────────────────────────────────────────────────────────
-
 export const GoalDtoSchema = z.object({
   id: z.string().uuid(),
   userId: z.string().uuid(),
   domainId: z.string().uuid(),
-  title: z.string().nullable().optional(),
+  title: z.string(),
   description: z.string().nullable().optional(),
-  horizon: z.string().nullable().optional(),
+  horizon: z.string(),
   priority: z.number().int(),
-  successCriteria: z.string().nullable().optional(),
+  successCriteria: z.string(),
   progressPercent: z.number(),
-  status: z.string().nullable().optional(),
+  status: z.string(),
   plannedStartUtc: z.string(),
   plannedEndUtc: z.string(),
 });
 export type GoalDto = z.infer<typeof GoalDtoSchema>;
 
-// ─── Tasks ───────────────────────────────────────────────────────────────────
-
 export const TaskDtoSchema = z.object({
   id: z.string().uuid(),
   userId: z.string().uuid(),
   goalId: z.string().uuid().nullable().optional(),
-  title: z.string().nullable().optional(),
+  title: z.string(),
   notes: z.string().nullable().optional(),
-  status: z.string().nullable().optional(),
-  priority: z.string().nullable().optional(),
+  status: z.string(),
+  priority: z.string(),
   effortMinutes: z.number().int(),
   energyCost: z.number().int(),
   goalImpactScore: z.number().int(),
@@ -94,42 +85,105 @@ export const TaskDtoSchema = z.object({
 });
 export type TaskDto = z.infer<typeof TaskDtoSchema>;
 
-// ─── Recommendations ─────────────────────────────────────────────────────────
+export const RecommendationDtoSchema = z.object({
+  id: z.string().uuid(),
+  userId: z.string().uuid(),
+  type: z.string(),
+  title: z.string(),
+  reasoningSummary: z.string(),
+  expectedValue: z.number(),
+  status: z.string(),
+  createdAtUtc: z.string(),
+});
+export type RecommendationDto = z.infer<typeof RecommendationDtoSchema>;
 
-export const EngineWeightsDtoSchema = z.object({
-  goalImpact: z.number().optional(),
-  urgency: z.number().optional(),
-  energyMatch: z.number().optional(),
-  feedbackScore: z.number().optional(),
-  friction: z.number().optional(),
+export const PlanItemDtoSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  startUtc: z.string(),
+  endUtc: z.string(),
+  durationMinutes: z.number().int(),
+});
+
+export const PlanDtoSchema = z.object({
+  id: z.string().uuid(),
+  userId: z.string().uuid(),
+  scope: z.string(),
+  startUtc: z.string(),
+  endUtc: z.string(),
+  status: z.string(),
+  availableMinutes: z.number().int(),
+  items: z.array(PlanItemDtoSchema),
+  notes: z.string().nullable().optional(),
+});
+export type PlanDto = z.infer<typeof PlanDtoSchema>;
+
+export const AdherenceSummarySchema = z.object({
+  totalActiveGoals: z.number().int(),
+  goalsOnTrack: z.number().int(),
+  averageProgressPercent: z.number(),
+  plannedItemsToday: z.number().int(),
+});
+
+export const DashboardResponseSchema = z.object({
+  userId: z.string().uuid(),
+  generatedAtUtc: z.string(),
+  currentLifeState: LifeStateResponseSchema.nullable().optional(),
+  activeGoals: z.array(GoalDtoSchema),
+  todayPlan: PlanDtoSchema.nullable().optional(),
+  latestRecommendation: RecommendationDtoSchema.nullable().optional(),
+  adherence: AdherenceSummarySchema,
+});
+export type DashboardResponse = z.infer<typeof DashboardResponseSchema>;
+
+export const AiExplanationArtifactSchema = z.object({
+  text: z.string(),
+  origin: z.string(),
+  provider: z.string().nullable().optional(),
+  model: z.string().nullable().optional(),
+}).passthrough();
+
+export const ScoreBreakdownDtoSchema = z.object({
+  goalImpact: z.number(),
+  urgency: z.number(),
+  energyMatch: z.number(),
+  feedbackScore: z.number(),
+  friction: z.number(),
 });
 
 export const RankedTaskDtoSchema = z.object({
-  task: TaskDtoSchema,
-  compositeScore: z.number(),
-  goalImpactScore: z.number(),
-  urgencyScore: z.number(),
-  energyMatchScore: z.number().optional(),
-  feedbackScore: z.number().optional(),
-  frictionScore: z.number().optional(),
-  reasonCodes: z.array(z.string()).nullable().optional(),
   rank: z.number().int(),
+  taskId: z.string().uuid(),
+  title: z.string(),
+  totalScore: z.number(),
+  scoreBreakdown: ScoreBreakdownDtoSchema,
+  reasonCodes: z.array(z.string()),
+  explanation: z.string(),
+  dueAtUtc: z.string().nullable().optional(),
+  priority: z.string(),
+  aiExplanation: AiExplanationArtifactSchema.nullable().optional(),
 });
 export type RankedTaskDto = z.infer<typeof RankedTaskDtoSchema>;
+
+export const EngineWeightsDtoSchema = z.object({
+  goalImpact: z.number(),
+  urgency: z.number(),
+  energyMatch: z.number(),
+  feedbackScore: z.number(),
+  friction: z.number(),
+});
 
 export const DailyRecommendationDtoSchema = z.object({
   userId: z.string().uuid(),
   date: z.string(),
-  engineVersion: z.string().nullable().optional(),
-  weights: EngineWeightsDtoSchema.optional(),
-  rankedTasks: z.array(RankedTaskDtoSchema).nullable().optional(),
+  engineVersion: z.string(),
+  weights: EngineWeightsDtoSchema,
+  rankedTasks: z.array(RankedTaskDtoSchema),
   totalCandidates: z.number().int(),
   excludedCount: z.number().int(),
   generatedAtUtc: z.string(),
 });
 export type DailyRecommendationDto = z.infer<typeof DailyRecommendationDtoSchema>;
-
-// ─── Feedback ────────────────────────────────────────────────────────────────
 
 export const ApplyFeedbackRequestSchema = z.object({
   targetType: z.string().max(50),
@@ -140,53 +194,130 @@ export const ApplyFeedbackRequestSchema = z.object({
 });
 export type ApplyFeedbackRequest = z.infer<typeof ApplyFeedbackRequestSchema>;
 
-// ─── Dashboard ───────────────────────────────────────────────────────────────
+export const FeedbackByTargetTypeSchema = z.object({
+  targetType: z.string(),
+  count: z.number().int(),
+  feedbackScore: z.number(),
+  averageSatisfaction: z.number(),
+});
 
-export const AdherenceSummarySchema = z.object({
-  completedCount: z.number().int().optional(),
-  plannedCount: z.number().int().optional(),
-  adherencePercent: z.number().optional(),
-  periodDays: z.number().int().optional(),
+export const FeedbackSummarySchema = z.object({
+  userId: z.string().uuid().optional(),
+  totalRecords: z.number().int().optional(),
+  overallFeedbackScore: z.number().optional(),
+  averageSatisfaction: z.number().optional(),
+  averageDeviation: z.number().optional(),
+  windowStartUtc: z.string().optional(),
+  windowEndUtc: z.string().optional(),
+  byTargetType: z.array(FeedbackByTargetTypeSchema).optional(),
 }).passthrough();
+export type FeedbackSummary = z.infer<typeof FeedbackSummarySchema>;
 
-export const RecommendationDtoSchema = z.object({
-  id: z.string().uuid().optional(),
-  title: z.string().nullable().optional(),
-  explanation: z.string().nullable().optional(),
-  expectedValue: z.number().optional(),
-}).passthrough();
+export const DigitalTwinCardSchema = z.object({
+  calibrationAccuracy: z.number(),
+  stateSummary: z.string(),
+  behaviorModelDescription: z.string(),
+  constraintsDescription: z.string(),
+  narrative: z.string(),
+  risk: z.string(),
+  opportunity: z.string(),
+});
 
-export const PlanDtoSchema = z.object({
-  id: z.string().uuid().optional(),
-  title: z.string().nullable().optional(),
-  status: z.string().nullable().optional(),
-}).passthrough();
+export const FeedbackLoopSummaryResponseSchema = z.object({
+  totalRecords: z.number().int(),
+  overallFeedbackScore: z.number(),
+  averageSatisfaction: z.number(),
+  averageDeviation: z.number(),
+  taskFeedbackCount: z.number().int(),
+  recommendationFeedbackCount: z.number().int(),
+});
 
-export const DashboardResponseSchema = z.object({
+export const CockpitRecommendationResponseSchema = z.object({
+  taskId: z.string().uuid(),
+  rank: z.number().int(),
+  title: z.string(),
+  priority: z.string(),
+  totalScore: z.number(),
+  dueAtUtc: z.string().nullable().optional(),
+  reasonCodes: z.array(z.string()),
+  explanation: z.string(),
+  aiExplanation: z.string().nullable().optional(),
+  expectedImpactPercent: z.number(),
+  whyNow: z.string(),
+  riskNote: z.string(),
+});
+export type CockpitRecommendation = z.infer<typeof CockpitRecommendationResponseSchema>;
+
+export const GoalTrajectoryResponseSchema = z.object({
+  goalId: z.string().uuid(),
+  title: z.string(),
+  progressPercent: z.number(),
+  linkedOpenTaskCount: z.number().int(),
+  todayContribution: z.string(),
+});
+
+export const AdaptationSnapshotResponseSchema = z.object({
+  summary: z.string(),
+  calibrationDelta: z.number().nullable().optional(),
+  feedbackRecordsWindow: z.number().int(),
+  hasRecentLearning: z.boolean(),
+});
+
+export const TodayCockpitResponseSchema = z.object({
   userId: z.string().uuid(),
   generatedAtUtc: z.string(),
   currentLifeState: LifeStateResponseSchema.nullable().optional(),
-  activeGoals: z.array(GoalDtoSchema).nullable().optional(),
-  todayPlan: PlanDtoSchema.nullable().optional(),
-  latestRecommendation: RecommendationDtoSchema.nullable().optional(),
-  adherence: AdherenceSummarySchema.nullable().optional(),
+  digitalTwin: DigitalTwinCardSchema.nullable().optional(),
+  feedback: FeedbackLoopSummaryResponseSchema,
+  recommendations: z.array(CockpitRecommendationResponseSchema),
+  goals: z.array(GoalTrajectoryResponseSchema),
+  adaptation: AdaptationSnapshotResponseSchema,
 });
-export type DashboardResponse = z.infer<typeof DashboardResponseSchema>;
+export type TodayCockpitResponse = z.infer<typeof TodayCockpitResponseSchema>;
 
-// ─── Signals (for Insights) ──────────────────────────────────────────────────
+export const InsightsMetricsResponseSchema = z.object({
+  bestFocusWindow: z.string(),
+  overloadRisk: z.string(),
+  recommendationUsefulness: z.number(),
+  averageDeviation: z.number(),
+  calibrationAccuracy: z.number().nullable().optional(),
+  signalCountWindow: z.number().int(),
+  feedbackCountWindow: z.number().int(),
+});
 
-export const SignalDtoSchema = z.object({
-  id: z.string().uuid(),
+export const InsightPatternResponseSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  tone: z.string(),
+  evidence: z.string(),
+});
+
+export const InsightsResponseSchema = z.object({
   userId: z.string().uuid(),
-  type: z.string().nullable().optional(),
-  value: z.number().optional(),
-  label: z.string().nullable().optional(),
-  note: z.string().nullable().optional(),
-  recordedAtUtc: z.string(),
-}).passthrough();
-export type SignalDto = z.infer<typeof SignalDtoSchema>;
+  generatedAtUtc: z.string(),
+  metrics: InsightsMetricsResponseSchema,
+  patterns: z.array(InsightPatternResponseSchema),
+});
+export type InsightsResponse = z.infer<typeof InsightsResponseSchema>;
 
-// ─── Two-Factor Auth ─────────────────────────────────────────────────────────
+export const WeeklyReviewResponseSchema = z.object({
+  userId: z.string().uuid(),
+  generatedAtUtc: z.string(),
+  periodStartUtc: z.string(),
+  periodEndUtc: z.string(),
+  completedTasks: z.number().int(),
+  feedbackCount: z.number().int(),
+  averageSatisfaction: z.number(),
+  averageDeviation: z.number(),
+  calibrationAccuracy: z.number().nullable().optional(),
+  recommendationUsefulness: z.number(),
+  whatWorked: z.array(z.string()),
+  whatDidNotWork: z.array(z.string()),
+  narrative: z.string(),
+  nextAdjustment: z.string(),
+});
+export type WeeklyReviewResponse = z.infer<typeof WeeklyReviewResponseSchema>;
 
 export const TwoFactorVerifyRequestSchema = z.object({
   email: z.string().email(),
@@ -209,13 +340,3 @@ export const Disable2FaRequestSchema = z.object({
   password: z.string().min(1),
 });
 export type Disable2FaRequest = z.infer<typeof Disable2FaRequestSchema>;
-
-// ─── Signals (for Insights) ──────────────────────────────────────────────────
-
-export const FeedbackSummarySchema = z.object({
-  targetId: z.string().uuid().optional(),
-  avgSatisfaction: z.number().optional(),
-  avgDeviation: z.number().optional(),
-  feedbackCount: z.number().int().optional(),
-}).passthrough();
-export type FeedbackSummary = z.infer<typeof FeedbackSummarySchema>;

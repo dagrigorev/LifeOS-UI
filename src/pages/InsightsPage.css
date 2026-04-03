@@ -67,3 +67,9 @@
   color: var(--lo-text-soft);
   line-height: 1.5;
 }
+
+@media (max-width: 720px) {
+  .insights-page__stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance, type AxiosError } from 'axios';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5010';
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -88,3 +88,5 @@ export async function apiPost<T>(url: string, body: unknown, schema?: ZodSchema<
   const { data } = await apiClient.post(url, body);
   return schema ? schema.parse(data) : (data as T);
 }
+
+export const offlineFallbackEnabled = String(import.meta.env.VITE_API_OFFLINE_FALLBACK ?? 'false').toLowerCase() === 'true';

@@ -6,46 +6,44 @@ import './TodaySummaryCard.css';
 
 interface Props {
   lifeState: LifeStateResponse | null | undefined;
-  adherencePercent?: number;
+  calibrationAccuracy?: number | null;
+  feedbackScore?: number;
   completedToday?: number;
 }
 
-export function TodaySummaryCard({ lifeState, adherencePercent = 0, completedToday = 0 }: Props) {
+export function TodaySummaryCard({
+  lifeState,
+  calibrationAccuracy = null,
+  feedbackScore = 0,
+  completedToday = 0,
+}: Props) {
   const greeting = getGreeting();
+  const ringValue = calibrationAccuracy != null ? Math.round(calibrationAccuracy * 100) : Math.round(feedbackScore * 100);
 
   return (
     <Card className="summary-card" tone="primary" variant="elevated">
       <div className="summary-card__top">
         <div>
           <p className="summary-card__greeting">{greeting}</p>
-          <h2 className="summary-card__headline">Вот твой план на сегодня</h2>
+          <h2 className="summary-card__headline">Панель управления днём</h2>
         </div>
-        <ProgressRing value={adherencePercent} size={72} />
+        <ProgressRing value={ringValue} size={72} />
       </div>
 
       {lifeState && (
         <div className="summary-card__metrics">
-          <MetricTile
-            label="Энергия"
-            value={`${lifeState.energyLevel}%`}
-            hint={energyHint(lifeState.energyLevel)}
-          />
-          <MetricTile
-            label="Стресс"
-            value={`${lifeState.stressLevel}%`}
-            hint={stressHint(lifeState.stressLevel)}
-          />
-          <MetricTile
-            label="Фокус"
-            value={`${lifeState.focusLevel}%`}
-            hint={focusHint(lifeState.focusLevel)}
-          />
+          <MetricTile label="Энергия" value={`${lifeState.energyLevel}%`} hint={energyHint(lifeState.energyLevel)} />
+          <MetricTile label="Стресс" value={`${lifeState.stressLevel}%`} hint={stressHint(lifeState.stressLevel)} />
+          <MetricTile label="Фокус" value={`${lifeState.focusLevel}%`} hint={focusHint(lifeState.focusLevel)} />
         </div>
       )}
 
+      <p className="summary-card__completed">
+        ✓ Контур обучения: <strong>{calibrationAccuracy != null ? `${Math.round(calibrationAccuracy * 100)}% calibrated` : `${Math.round(feedbackScore * 100)}% useful`}</strong>
+      </p>
       {completedToday > 0 && (
         <p className="summary-card__completed">
-          ✓ Выполнено сегодня: <strong>{completedToday}</strong>
+          ✓ Оценочных записей в контуре: <strong>{completedToday}</strong>
         </p>
       )}
     </Card>
